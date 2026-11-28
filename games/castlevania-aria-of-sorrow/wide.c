@@ -1,0 +1,338 @@
+/* Castlevania: Aria of Sorrow (A2CE): wide background maps and camera (rules W-1, W-2).
+ *
+ * Source for wide.s, which patch.py assembles into free space. Rebuild wide.s after
+ * changing this file:  python3 games/castlevania-aria-of-sorrow/mkasm.py
+ * (clang --target=arm-none-eabi -mcpu=arm7tdmi -mthumb -O2 -S). wide.s is committed so the
+ * patch's bytes depend only on the assembler, not on the C compiler.
+ *
+ * The game keeps BG1-3 (the room's layers) as 32x32-tile maps in screenblocks 29-31 and
+ * streams one column / row as the camera moves. A 284-px picture would show the same
+ * columns twice. Here, when a layer is in its room setup (charbase 2, screenblock 28+n,
+ * 256x256, text mode), it gets a 64x32 map in screenblocks 2-3 / 4-5 / 6-7 (unused during
+ * play; not 0-1: BG0's blank tile 0 is there), and columns and rows are streamed MX (and MY) + 8 px beyond the GBA's edges.
+ * The main camera (BG1) is kept MX px inside the room's edges, so the picture's edge,
+ * not the GBA's, stops at the room's edge; rooms narrower than the picture are centred.
+ *
+ * Names follow the cvaos decompilation (github.com/testyourmine/cvaos).
+ */
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef signed int s32;
+
+/* margins, from patch.py (absolute symbols: their address is the value) */
+extern char WS_MX[], WS_MY[];
+#define MX ((s32) WS_MX)
+#define MY ((s32) WS_MY)
+
+struct BgMeta {          /* EwramData_unkA078_0 */
+	u8 w, h;             /* in 256-px screens */
+	u16 flags;
+};
+struct BgInfo {          /* EwramData_unkA078, gEwramData->bgInfo[4] */
+	struct BgMeta* meta;
+	s32 x, y;            /* 16.16 */
+	s32 xVel, yVel;
+	u16 unk_14, unk_16;
+	u8 type, pad[3];
+};
+
+#define BGINFO(bg) ((struct BgInfo*) (0x02000000 + 0xA078) + (bg))  /* gEwramData (a ROM constant) */
+#define SHADOW_BGCNT ((volatile u16*) 0x03002C60)  /* gDisplayRegisters.bgCnt[4] */
+#define SHADOW_BGOFS ((volatile u16*) 0x03002C68)  /* gDisplayRegisters.bgOfs[4] (h, v) */
+#define SHADOW_DISPCNT (*(volatile u16*) 0x03002CB0)
+#define HW_BGCNT ((volatile u16*) 0x04000008)
+#define FLAGS ((volatile u8*) 0x0203FE00)       /* [bg]: this layer's map is the wide one */
+#define DELTA ((volatile s32*) 0x0203FE04)      /* [0], [1]: how far the entry clamp moved BG1 (px) */
+
+/* the BIOS's divide (swi 6): no divide instruction on the GBA */
+static s32 div(s32 n, s32 d) {
+	register s32 r0 __asm__("r0") = n;
+	register s32 r1 __asm__("r1") = d;
+	__asm__ volatile("swi 6" : "+r"(r0), "+r"(r1) : : "r3");
+	return r0;
+}
+
+/* how a layer of this scroll type moves when the main camera moves d px: sub_0800ED5C (x)
+ * and sub_0800EE54 (y), which give each layer's start from the main camera's */
+static s32 follow_x(int type, struct BgMeta* m, s32 wl, s32 d) {
+	switch (type) {
+	case 0: case 8: case 9: case 10: case 14: case 17: case 18: case 20: case 21: case 22:
+	case 27: case 28: case 29: case 30: case 32: case 33: case 35:
+		return 0;
+	case 5: case 7:
+		return 2 * d;
+	case 2: case 4:
+		return m->w > 1 ? d / 2 : 0;
+	case 11: case 13: case 15: case 16: case 23: case 31: {
+		s32 wm = BGINFO(1)->unk_14 - 240;
+		return (m->w > 1 && wm > 0) ? div(d * (wl - 240), wm) : 0;
+	}
+	default:
+		return d;
+	}
+}
+
+static s32 follow_y(int type, struct BgMeta* m, s32 hl, s32 d) {
+	switch (type) {
+	case 0: case 8: case 9: case 10: case 14: case 17: case 18: case 20: case 21: case 22:
+	case 27: case 28: case 29: case 30: case 32: case 33: case 35:
+		return 0;
+	case 6: case 7:
+		return 2 * d;
+	case 3: case 4:
+		return m->h > 1 ? d / 2 : 0;
+	case 12: case 13: {
+		s32 hm = BGINFO(1)->unk_16 - 208;
+		return (m->h > 1 && hm > 0) ? div(d * (hl - 208), hm) : 0;
+	}
+	default:
+		return d;
+	}
+}
+
+/* the game's functions (absolute symbols, Thumb) */
+extern u32 TileAt(struct BgMeta* m, u16 col, u16 row);                 /* sub_08001994 */
+extern u16* BgCmdBuffer_WriteData(u8 cmd, u8 len, u16* src, u32 vram);  /* 0x08001580 */
+extern void ScrollRight(s32 bg, struct BgInfo* b, s32 v);              /* sub_0803F3F8 */
+extern void ScrollLeft(s32 bg, struct BgInfo* b, s32 v);               /* sub_0803F4C8 */
+extern void ScrollDown(s32 bg, struct BgInfo* b, s32 v);               /* sub_0803F580 */
+extern void ScrollUp(s32 bg, struct BgInfo* b, s32 v);                 /* sub_0803F650 */
+extern void ScrollDown0(s32 bg, struct BgInfo* b, s32 v);              /* sub_0803FA10 */
+extern void ScrollUp0(s32 bg, struct BgInfo* b, s32 v);                /* sub_0803FAE0 */
+
+/* the room setup a layer has during play */
+static int room_layer(int bg) {
+	if (bg < 1 || bg > 3) return 0;
+	u16 c = SHADOW_BGCNT[bg];
+	int mode = SHADOW_DISPCNT & 7;
+	if (mode > 1 || (mode == 1 && bg >= 2)) return 0;   /* affine there */
+	return (c & 0xDF0C) == (((28 + bg) << 8) | 0x08);   /* size 0, sb 28+bg, charbase 2 */
+}
+
+static int wide(int bg) {
+	return room_layer(bg) && FLAGS[bg];
+}
+
+static u32 wide_addr(int bg, s32 col, s32 row) {
+	return 0x06001000 + (u32) (bg - 1) * 0x1000 + ((u32) (col >> 5) & 1) * 0x800
+		+ ((u32) col & 31) * 2 + ((u32) row & 31) * 64;
+}
+
+/* a tile of the layer, or 0 (transparent) outside it; BG2/3 (backdrops) repeat instead */
+static u16 tile(int bg, struct BgMeta* m, s32 col, s32 row) {
+	s32 w = m->w * 32, h = m->h * 32;
+	if (w <= 0 || h <= 0) return 0;
+	if (bg >= 2) {
+		/* (loops, not %: no divide on the GBA; the asm keeps clang from making one) */
+		while (col < 0) { col += w; __asm__("" : "+r"(col)); }
+		while (col >= w) { col -= w; __asm__("" : "+r"(col)); }
+		while (row < 0) { row += h; __asm__("" : "+r"(row)); }
+		while (row >= h) { row -= h; __asm__("" : "+r"(row)); }
+	} else if (col < 0 || col >= w || row < 0 || row >= h) {
+		return 0;
+	}
+	return (u16) TileAt(m, (u16) col, (u16) row);
+}
+
+static void put_col(int bg, struct BgInfo* b, s32 col) {
+	u16 buf[32];
+	s32 yi = b->y >> 16;
+	s32 r0 = (yi - MY - 8) >> 3, r1 = (yi + 160 + MY + 8) >> 3;
+	int n = 0;
+	for (s32 r = r0; r <= r1 && n < 32; ++r) buf[n++] = tile(bg, b->meta, col, r);
+	BgCmdBuffer_WriteData(0x80, n, buf, wide_addr(bg, col, r0));
+}
+
+static void put_row(int bg, struct BgInfo* b, s32 row) {
+	u16 buf[32];
+	s32 xi = b->x >> 16;
+	s32 c = (xi - MX - 8) >> 3, c1 = (xi + 240 + MX + 8) >> 3;
+	while (c <= c1) {
+		int n = 32 - (c & 31);           /* to the end of this screenblock's row */
+		if (n > c1 - c + 1) n = c1 - c + 1;
+		for (int i = 0; i < n; ++i) buf[i] = tile(bg, b->meta, c + i, row);
+		BgCmdBuffer_WriteData(0, n, buf, wide_addr(bg, c, row));
+		c += n;
+	}
+}
+
+#define STEP (8 << 16)
+
+/* sub_0803FBBC (vfixed = 0) and sub_0803FC6C (vfixed = 1): move layer bg by (dx, dy). */
+static void scroll(s32 bg, s32 dx, s32 dy, int v0) {
+	struct BgInfo* b = BGINFO(bg);
+	struct BgMeta* m = b->meta;
+	if (!wide(bg)) {     /* as the game */
+		if (m->w > 1) {
+			if (dx > 0) ScrollRight(bg, b, dx);
+			else if (dx < 0) ScrollLeft(bg, b, dx);
+			else b->xVel = 0;
+		} else {
+			b->xVel = 0;
+			b->x = 0;
+		}
+		if (m->h > 1) {
+			if (dy > 0) {
+				if (v0) ScrollDown0(bg, b, dy);
+				else ScrollDown(bg, b, dy);
+			} else if (dy < 0) {
+				if (v0) ScrollUp0(bg, b, dy);
+				else ScrollUp(bg, b, dy);
+			} else {
+				b->yVel = 0;
+			}
+		} else {
+			b->yVel = 0;
+			b->y = v0 ? 0 : (48 << 16);
+		}
+	} else {
+		int main = bg == 1;
+		s32 W = m->w * 256, H = m->h * 256;
+		/* horizontal */
+		s32 lo = 0, hi = (W - 240) << 16;
+		if (main) {
+			lo = MX << 16;
+			hi -= MX << 16;
+		}
+		if (m->w <= 1 || hi < lo) {          /* narrower than the picture: centred */
+			lo = hi = ((W - 240) >> 1) << 16;
+			if (m->w <= 1) lo = hi = (8 << 16);
+		}
+		s32 x0 = b->x, v = 0;
+		if (dx != 0 || (main && (x0 < lo || x0 > hi)) || m->w <= 1) {
+			s32 t = x0 + dx;
+			if (t < lo) t = lo;
+			if (t > hi) t = hi;
+			v = t - x0;
+			if (v > STEP) v = STEP;
+			if (v < -STEP) v = -STEP;
+		}
+		b->xVel = (m->w <= 1) ? 0 : v;
+		if (v != 0) {
+			s32 a = x0 >> 16, n = (x0 + v) >> 16;
+			b->x = x0 + v;
+			if (v > 0) {
+				s32 e = 240 + MX + 8;
+				if (((a + e) >> 3) != ((n + e) >> 3)) put_col(bg, b, (n + e) >> 3);
+			} else {
+				s32 e = MX + 8;
+				if (((a - e) >> 3) != ((n - e) >> 3)) put_col(bg, b, (n - e) >> 3);
+			}
+		}
+		/* vertical */
+		s32 top = v0 ? 0 : 48;
+		lo = top << 16;
+		hi = (H - 160 - top) << 16;
+		if (main) {
+			lo += MY << 16;
+			hi -= MY << 16;
+		}
+		if (m->h <= 1 || hi < lo) lo = hi = (m->h <= 1) ? (top << 16) : ((H - 160) >> 1) << 16;
+		s32 y0 = b->y;
+		v = 0;
+		if (dy != 0 || (main && (y0 < lo || y0 > hi)) || m->h <= 1) {
+			s32 t = y0 + dy;
+			if (t < lo) t = lo;
+			if (t > hi) t = hi;
+			v = t - y0;
+			if (v > STEP) v = STEP;
+			if (v < -STEP) v = -STEP;
+		}
+		b->yVel = (m->h <= 1) ? 0 : v;
+		if (v != 0) {
+			s32 a = y0 >> 16, n = (y0 + v) >> 16;
+			b->y = y0 + v;
+			if (v > 0) {
+				s32 e = 160 + MY + 8;
+				if (((a + e) >> 3) != ((n + e) >> 3)) put_row(bg, b, (n + e) >> 3);
+			} else {
+				s32 e = MY + 8;
+				if (((a - e) >> 3) != ((n - e) >> 3)) put_row(bg, b, (n - e) >> 3);
+			}
+		}
+	}
+	SHADOW_BGOFS[bg * 2] = (u16) (b->x >> 16);
+	SHADOW_BGOFS[bg * 2 + 1] = (u16) (b->y >> 16);
+}
+
+void ws_scroll(s32 bg, s32 dx, s32 dy) { scroll(bg, dx, dy, 0); }
+void ws_scroll0(s32 bg, s32 dx, s32 dy) { scroll(bg, dx, dy, 1); }
+
+/* sub_0803F710: draw the whole layer at its position (room entry). */
+void ws_draw(s32 bg) {
+	struct BgInfo* b = BGINFO(bg);
+	struct BgMeta* m = b->meta;
+	s32 xi = (u16) (b->x >> 16), yi = (u16) (b->y >> 16);
+	int w = room_layer(bg);
+	if (w) FLAGS[bg] = 1;
+	else if (bg >= 1 && bg <= 3) FLAGS[bg] = 0;
+	if (bg == 1) DELTA[0] = DELTA[1] = 0;
+	if (w) {
+		/* the camera: the main layer keeps MX inside the room (or is centred) */
+		if (bg == 1) {
+			s32 W = m->w * 256;
+			s32 lo = MX, hi = W - 240 - MX;
+			if (m->w <= 1) lo = hi = 8;
+			else if (hi < lo) lo = hi = (W - 240) >> 1;
+			s32 x_in = xi, y_in = yi;
+			if (xi < lo) xi = lo;
+			if (xi > hi) xi = hi;
+			s32 H = m->h * 256, top = 48;
+			lo = top + MY;
+			hi = H - 160 - top - MY;
+			if (MY > 0 && m->h > 1 && hi >= lo) {
+				if (yi < lo) yi = lo;
+				if (yi > hi) yi = hi;
+			}
+			b->x = xi << 16;
+			b->y = yi << 16;
+			DELTA[0] = xi - x_in;
+			DELTA[1] = yi - y_in;
+		} else {
+			/* the room's other layers were placed from BG1's unclamped start: move them as
+			 * the game would have for BG1's clamped one (layers drawn after BG1, 1..3) */
+			if (m->w <= 1) xi = 8;
+			else xi += follow_x(b->type, m, b->unk_14, DELTA[0]);
+			yi += follow_y(b->type, m, b->unk_16, DELTA[1]);
+			b->x = xi << 16;
+			b->y = yi << 16;
+		}
+	}
+	SHADOW_BGOFS[bg * 2] = (u16) xi;
+	SHADOW_BGOFS[bg * 2 + 1] = (u16) yi;
+	if (!w) {    /* as the game: 32x32 from (x/8, y/8) */
+		volatile u16* base = (volatile u16*) (0x0600E000 + (bg << 11));
+		u16 c0 = xi >> 3, r = yi >> 3;
+		for (int j = 0; j < 32; ++j, ++r) {
+			u16 c = c0;
+			for (int i = 0; i < 32; ++i, ++c) base[(c & 31) + (r & 31) * 32] = (u16) TileAt(m, c, r);
+		}
+		return;
+	}
+	if (bg == 1) {   /* BG0 (the HUD) shows screenblock 29 as its right half: keep it blank */
+		volatile u32* z = (volatile u32*) 0x0600E800;
+		for (int i = 0; i < 0x800 / 4; ++i) z[i] = 0;
+	}
+	s32 c0 = (xi >> 3) - 16, r0 = (yi >> 3) - 4;
+	for (s32 r = r0; r < r0 + 32; ++r)
+		for (s32 c = c0; c < c0 + 64; ++c) *(volatile u16*) wide_addr(bg, c, r) = tile(bg, m, c, r);
+}
+
+/* after the shadow registers are copied to the hardware (vblank): the room layers whose
+ * maps are wide get their 64x32 map */
+void ws_bgcnt(void) {
+	for (int bg = 1; bg <= 3; ++bg) {
+		if (wide(bg)) HW_BGCNT[bg] = (u16) ((SHADOW_BGCNT[bg] & 0x20FF) | ((2 * bg) << 8) | 0x4000);
+	}
+	/* BG0 (HUD, text) 64 wide while BG1 is: its right half (screenblock 29, BG1's old map) is
+	 * blank, so the HUD's own columns don't wrap into the right margin (W-3) */
+	if (wide(1) && (SHADOW_BGCNT[0] & 0xDF00) == (28 << 8)) {
+		HW_BGCNT[0] = (u16) (SHADOW_BGCNT[0] | 0x4000);
+		/* its columns 30-31 (never on the GBA's screen unscrolled) hold leftovers: blank */
+		if ((SHADOW_BGOFS[0] & 0x1FF) == 0) {
+			volatile u16* m = (volatile u16*) 0x0600E000;
+			for (int r = 0; r < 32; ++r) m[r * 32 + 30] = m[r * 32 + 31] = 0;
+		}
+	}
+}

@@ -1,0 +1,89 @@
+"""Castlevania - Aria of Sorrow: widescreen fixes (see README.md beside this file for the rules).
+
+tools/wsp.py build castlevania-aria-of-sorrow calls build(p) once per release and ratio.
+
+Most of the work is in wide.c (compiled to wide.s with mkasm.py; wide.s is what's assembled
+here): the room layers' wide maps and streaming, and the camera clamp. This file puts it
+in free space and points the game at it.
+"""
+import os
+import struct
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+ADDR = {
+    "A2CE": {
+        # the game's functions wide.c calls (Thumb)
+        "TileAt": 0x08001995,                  # sub_08001994(meta, col, row): a layer's tile
+        "BgCmdBuffer_WriteData": 0x08001581,   # queue a run of map entries for vblank
+        "ScrollRight": 0x0803F3F9,             # sub_0803F3F8 .. the game's own streamers,
+        "ScrollLeft": 0x0803F4C9,              # still used for layers that aren't wide
+        "ScrollDown": 0x0803F581,
+        "ScrollUp": 0x0803F651,
+        "ScrollDown0": 0x0803FA11,
+        "ScrollUp0": 0x0803FAE1,
+        # replaced by wide.c (each entry becomes a jump)
+        "scroll": 0x0803FBBC,                  # sub_0803FBBC(bg, dx, dy): move a layer (rooms)
+        "scroll0": 0x0803FC6C,                 # sub_0803FC6C: the same, rooms without the 48-px top
+        "draw": 0x0803F710,                    # sub_0803F710(bg): draw a whole layer (room entry)
+        # the main loop's DMA of the shadow display registers to BG0CNT.. (vblank)
+        "regcopy": 0x080002EE,
+        "regcopy_lit": 0x08000374,             # its source literal (0x03002C60), used only there
+    },
+}
+
+JUMP = "00 4b 18 47"   # ldr r3, [pc, #0]; bx r3  (then the target word)
+
+
+def build(p):
+    a = ADDR[p.code]
+    assert p.MX % 2 == 0 and p.MY % 2 == 0   # (passed as absolute symbols: even = data)
+
+    src = open(os.path.join(HERE, "wide.s")).read()
+    table = """
+        .word ws_scroll
+        .word ws_scroll0
+        .word ws_draw
+        .word ws_vblank
+        .thumb_func
+    ws_vblank:                     @ the game's DMA, then the wide layers' BGxCNT
+        push {r4, lr}
+        ldr r2, =0x040000D4
+        ldr r0, =0x03002C60
+        str r0, [r2]
+        ldr r0, =0x04000008
+        str r0, [r2, #4]
+        ldr r0, =0x84000014
+        str r0, [r2, #8]
+        ldr r0, [r2, #8]
+        bl ws_bgcnt
+        pop {r4}
+        pop {r0}
+        mov pc, r0                 @ called with mov lr, pc: return in Thumb state
+        .pool
+    """
+    syms = {k: a[k] for k in ("TileAt", "BgCmdBuffer_WriteData", "ScrollRight", "ScrollLeft", "ScrollDown",
+                              "ScrollUp", "ScrollDown0", "ScrollUp0")}
+    syms.update(WS_MX=p.MX, WS_MY=p.MY)
+    base = p.thumb(table + "\n" + src, syms=syms, note="W-1/W-2 wide maps, streaming, camera (wide.c)")
+    blob = dict((o, d) for o, d, _ in p.writes)[p.off(base & ~1)]
+    ent = struct.unpack_from("<4I", blob)
+    for e in ent:
+        assert e & 1, "entries must be Thumb"
+    ws_scroll, ws_scroll0, ws_draw, ws_vblank = ent
+
+    def jump(at, target, expect, note):
+        assert at % 4 == 0
+        p.write(at, bytes.fromhex(JUMP) + struct.pack("<I", target), expect=expect, note=note)
+
+    jump(a["scroll"], ws_scroll, "f0 b5 47 46 80 b4 05 1c", "W-1/W-2 sub_0803FBBC -> ws_scroll")
+    jump(a["scroll0"], ws_scroll0, "f0 b5 47 46 80 b4 05 1c", "W-1/W-2 sub_0803FC6C -> ws_scroll0")
+    jump(a["draw"], ws_draw, "f0 b5 57 46 4e 46 45 46", "W-2 sub_0803F710 -> ws_draw")
+
+    # regcopy: ldr r0,=ws_vblank; mov lr,pc; bx r0; ldr r2,=0x040000D4; 4 nops
+    p.write(a["regcopy"], bytes.fromhex("21 48 fe 46 00 47 1e 4a c0 46 c0 46 c0 46 c0 46"),
+            expect="20 4a 20 48 10 60 20 48 50 60 20 48 90 60 90 68", note="W-2 BGxCNT: wide maps (hook)")
+    p.u32(a["regcopy_lit"], ws_vblank, expect=0x03002C60, note="W-2 hook target")
+
+    p.note(f"{p.ratio}: BG1-3 64x32 maps in rooms, streamed {p.MX}+8 px / {p.MY}+8 rows out; "
+           f"camera kept {p.MX} px inside the room's edges ({p.MY} vertically); rooms one screen wide centred")

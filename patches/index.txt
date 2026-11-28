@@ -1,3 +1,4 @@
 # Gee Bee Ayy widescreen patches for GBA DS: made by tools/wsp.py index, don't edit.
 # Same format as kyannon/gba-ds widescreen/index.txt (GBADS_WIDE_URL can point here).
 # code<TAB>ratio<TAB>file under patches/<TAB>SHA-256<TAB>the ROM files it fits (CRC32s, or -)
+A2CE	16:9	A2CE/Castlevania - Aria of Sorrow (16-9).ips	278810c84686e014b7dfcb176b3fc40f265842acce61c5efade3f3901abfb312	35536183

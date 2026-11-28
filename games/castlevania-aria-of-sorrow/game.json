@@ -1,0 +1,20 @@
+{
+  "title": "Castlevania - Aria of Sorrow",
+  "releases": [
+    {
+      "code": "A2CE",
+      "name": "Castlevania - Aria of Sorrow (USA)",
+      "crc32": "35536183",
+      "free_space": [
+        [
+          "0x08651200",
+          "0x08800000"
+        ]
+      ]
+    }
+  ],
+  "marker": "auto",
+  "ratios": {
+    "16:9": "in progress"
+  }
+}
