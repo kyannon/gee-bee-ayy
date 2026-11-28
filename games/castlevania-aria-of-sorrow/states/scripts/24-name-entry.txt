@@ -1,0 +1,14 @@
+# the name entry
+wait 300
+hold START 2
+wait 120
+hold START 2
+wait 120
+hold A 2
+wait 60
+hold A 2
+wait 120
+hold START 2
+wait 60
+hold A 2
+wait 120

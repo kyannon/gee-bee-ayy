@@ -1,0 +1,309 @@
+# from power-on: Konami, title, START, file 1 (new game), name 'A'
+wait 300
+hold START 2
+wait 120
+hold START 2
+wait 120
+hold A 2
+wait 60
+hold A 2
+wait 120
+# the opening cut-scene, skipped with START / A
+hold START 2
+wait 60
+hold A 2
+wait 60
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+# rest of the opening dialogue: play starts at the castle entrance
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+wait 30
+hold RIGHT 120
+# warp: the entrance's door (ROM 0x0850EF8C, this run only) leads to a one-screen room (area 0, room 4) instead of Castle Corridor
+poke 0x0850EF8C 4 0x0850F1E4
+poke 0x0850EF96 2 0
+poke 0x0850EF98 2 0
+hold RIGHT 150
+wait 60
+# right into the stair room, then back left through the same door (a soft-lock once)
+hold RIGHT 200
+wait 60
+hold LEFT 260
+wait 90

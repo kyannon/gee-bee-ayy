@@ -32,6 +32,11 @@ ADDR = {
         # boot screens' palettes: colour 0 is the backdrop, never seen on the GBA (W-5)
         "pal_license": 0x080E683C,             # "Licensed by Nintendo": black picture, backdrop 0x3524
         "pal_konami": 0x080E6C44,              # Konami logo: white picture, backdrop green 0x03E0
+        # opening cut-scene: a flying skeleton waits at room x 0x119 + 0x56 = 367 ('adds r4, #0x56'),
+        # just past the GBA's right edge
+        "intro_flyer": 0x0805D270,
+        # file select / name entry: a 240-px blue picture on a black backdrop (5 copies)
+        "pal_menu": (0x080E5E28, 0x080E5F28, 0x080E5F48, 0x080E5F68, 0x080E5F88),
     },
 }
 
@@ -91,6 +96,11 @@ def build(p):
     # W-5: the boot logos' margins continue their pictures (black, white)
     p.u16(a["pal_license"], 0x0000, expect=0x3524, note="W-5 license screen backdrop black")
     p.u16(a["pal_konami"], 0x7FFF, expect=0x03E0, note="W-5 Konami logo backdrop white")
+    # W-6: the opening's flying skeleton waits past the picture's edge, not just the GBA's
+    if p.MX:
+        p.u16(a["intro_flyer"], 0x3400 | (0x56 + p.MX + 2), expect=0x3456, note="W-6 opening flyer waits MX+2 px further right")
+    for pa in a["pal_menu"]:   # the picture's blue (its colour 4)
+        p.u16(pa, 0x5821, expect=0x0000, note="W-5 file select backdrop blue")
 
     p.note(f"{p.ratio}: BG1-3 64x32 maps in rooms, streamed {p.MX}+8 px / {p.MY}+8 rows out; "
-           f"camera kept {p.MX} px inside the room's edges ({p.MY} vertically); rooms one screen wide centred")
+           f"camera kept {p.MX} px inside the room's edges ({p.MY} vertically); rooms one screen wide where the game keeps them")

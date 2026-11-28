@@ -43,54 +43,7 @@ struct BgInfo {          /* EwramData_unkA078, gEwramData->bgInfo[4] */
 #define SHADOW_DISPCNT (*(volatile u16*) 0x03002CB0)
 #define HW_BGCNT ((volatile u16*) 0x04000008)
 #define ROOMMETA ((struct BgMeta* volatile*) 0x0203FE10) /* [bg]: the room map drawn wide on room entry */
-#define DELTA ((volatile s32*) 0x0203FE04)      /* [0], [1]: how far the entry clamp moved BG1 (px) */
 #define SHOWN ((volatile u8*) 0x0203FE0C)       /* [bg]: the wide map was shown last frame */
-
-/* the BIOS's divide (swi 6): no divide instruction on the GBA */
-static s32 div(s32 n, s32 d) {
-	register s32 r0 __asm__("r0") = n;
-	register s32 r1 __asm__("r1") = d;
-	__asm__ volatile("swi 6" : "+r"(r0), "+r"(r1) : : "r3");
-	return r0;
-}
-
-/* how a layer of this scroll type moves when the main camera moves d px: sub_0800ED5C (x)
- * and sub_0800EE54 (y), which give each layer's start from the main camera's */
-static s32 follow_x(int type, struct BgMeta* m, s32 wl, s32 d) {
-	switch (type) {
-	case 0: case 8: case 9: case 10: case 14: case 17: case 18: case 20: case 21: case 22:
-	case 27: case 28: case 29: case 30: case 32: case 33: case 35:
-		return 0;
-	case 5: case 7:
-		return 2 * d;
-	case 2: case 4:
-		return m->w > 1 ? d / 2 : 0;
-	case 11: case 13: case 15: case 16: case 23: case 31: {
-		s32 wm = BGINFO(1)->unk_14 - 240;
-		return (m->w > 1 && wm > 0) ? div(d * (wl - 240), wm) : 0;
-	}
-	default:
-		return d;
-	}
-}
-
-static s32 follow_y(int type, struct BgMeta* m, s32 hl, s32 d) {
-	switch (type) {
-	case 0: case 8: case 9: case 10: case 14: case 17: case 18: case 20: case 21: case 22:
-	case 27: case 28: case 29: case 30: case 32: case 33: case 35:
-		return 0;
-	case 6: case 7:
-		return 2 * d;
-	case 3: case 4:
-		return m->h > 1 ? d / 2 : 0;
-	case 12: case 13: {
-		s32 hm = BGINFO(1)->unk_16 - 208;
-		return (m->h > 1 && hm > 0) ? div(d * (hl - 208), hm) : 0;
-	}
-	default:
-		return d;
-	}
-}
 
 /* the game's functions (absolute symbols, Thumb) */
 extern u32 TileAt(struct BgMeta* m, u16 col, u16 row);                 /* sub_08001994 */
@@ -105,6 +58,9 @@ extern void ScrollUp0(s32 bg, struct BgInfo* b, s32 v);                /* sub_08
 /* the room setup a layer has during play */
 static int room_layer(int bg) {
 	if (bg < 1 || bg > 3) return 0;
+	/* in play only (game mode 4): the title's eclipse and the opening scenes set layers up
+	 * the same way, with other graphics in the VRAM the wide maps use */
+	if (*(volatile u8*) 0x02000010 != 4) return 0;
 	u16 c = SHADOW_BGCNT[bg];
 	int mode = SHADOW_DISPCNT & 7;
 	if (mode > 1 || (mode == 1 && bg >= 2)) return 0;   /* affine there */
@@ -195,9 +151,11 @@ static void scroll(s32 bg, s32 dx, s32 dy, int v0) {
 			lo = MX << 16;
 			hi -= MX << 16;
 		}
-		if (m->w <= 1 || hi < lo) {          /* narrower than the picture: centred */
+		if (m->w <= 1) {
+			lo = hi = 0;                     /* one screen wide: where the game keeps it (the
+			                                  * game's door and exit checks assume x 0) */
+		} else if (hi < lo) {
 			lo = hi = ((W - 240) >> 1) << 16;
-			if (m->w <= 1) lo = hi = (8 << 16);
 		}
 		s32 x0 = b->x, v = 0;
 		if (dx != 0 || (main && (x0 < lo || x0 > hi)) || m->w <= 1) {
@@ -281,42 +239,13 @@ void ws_draw(s32 bg) {
 	int w = room_layer(bg);
 	if (w) ROOMMETA[bg] = m;
 	if (bg == 1) {
-		DELTA[0] = DELTA[1] = 0;
 		/* BG1 alone is redrawn after the map screen, which used the other wide maps' VRAM
 		 * too: draw them again at the next frame (on room entry they're drawn next anyway) */
 		SHOWN[2] = SHOWN[3] = 0;
 	}
-	if (w) {
-		/* the camera: the main layer keeps MX inside the room (or is centred) */
-		if (bg == 1) {
-			s32 W = m->w * 256;
-			s32 lo = MX, hi = W - 240 - MX;
-			if (m->w <= 1) lo = hi = 8;
-			else if (hi < lo) lo = hi = (W - 240) >> 1;
-			s32 x_in = xi, y_in = yi;
-			if (xi < lo) xi = lo;
-			if (xi > hi) xi = hi;
-			s32 H = m->h * 256, top = 48;
-			lo = top + MY;
-			hi = H - 160 - top - MY;
-			if (MY > 0 && m->h > 1 && hi >= lo) {
-				if (yi < lo) yi = lo;
-				if (yi > hi) yi = hi;
-			}
-			b->x = xi << 16;
-			b->y = yi << 16;
-			DELTA[0] = xi - x_in;
-			DELTA[1] = yi - y_in;
-		} else {
-			/* the room's other layers were placed from BG1's unclamped start: move them as
-			 * the game would have for BG1's clamped one (layers drawn after BG1, 1..3) */
-			if (m->w <= 1) xi = 8;
-			else xi += follow_x(b->type, m, b->unk_14, DELTA[0]);
-			yi += follow_y(b->type, m, b->unk_16, DELTA[1]);
-			b->x = xi << 16;
-			b->y = yi << 16;
-		}
-	}
+	/* the camera stays where the game put it: moving it here would move Soma in the room
+	 * (his place is kept relative to the camera); ws_scroll brings BG1 inside the room's
+	 * edges in the next frames, as ordinary scrolling the game follows */
 	SHADOW_BGOFS[bg * 2] = (u16) xi;
 	SHADOW_BGOFS[bg * 2 + 1] = (u16) yi;
 	if (!w) {    /* as the game: 32x32 from (x/8, y/8) */
@@ -334,7 +263,24 @@ void ws_draw(s32 bg) {
 
 /* after the shadow registers are copied to the hardware (vblank): the room layers whose
  * maps are wide get their 64x32 map */
+/* the opening scenes (game mode 7: the stairs, the shrine) are 240 px of 32-column maps; their
+ * columns 30-31 (never on the GBA's screen) are empty, showing a purple backing layer in the
+ * margins. Each frame they get a copy of columns 0-1, so the scene wraps round (W-5). */
+static void intro_edges(void) {
+	if (*(volatile u8*) 0x02000010 != 7) return;
+	for (int bg = 1; bg <= 3; ++bg) {
+		u16 c = SHADOW_BGCNT[bg];
+		if (c & 0xC000) continue;                      /* 32x32 text maps only */
+		volatile u16* m = (volatile u16*) (0x06000000 + ((c >> 8) & 31) * 0x800);
+		for (int r = 0; r < 32; ++r) {
+			m[r * 32 + 30] = m[r * 32];
+			m[r * 32 + 31] = m[r * 32 + 1];
+		}
+	}
+}
+
 void ws_bgcnt(void) {
+	intro_edges();
 	for (int bg = 1; bg <= 3; ++bg) {
 		int w = wide(bg);
 		/* back from a menu or the map (which used this VRAM): the game redraws its own maps

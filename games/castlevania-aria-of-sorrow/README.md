@@ -35,14 +35,17 @@ Raw 16:9 (`tools/wsp.py shots castlevania-aria-of-sorrow --ratio 16:9 --raw`), b
 ## Rules
 
 **W-1. The camera.** In rooms the camera keeps MX px (22 at 16:9) inside the room's edges,
-so the *picture's* edge stops at the room's edge. Away from edges Soma stays centred; at
-an edge he is up to MX px off-centre. A room one screen (256 px) wide (307 of the game's 755
-rooms) is centred (camera x 8): the picture shows the whole room, including the 16 px the
-GBA never showed, plus 14 px either side where the room repeats, as the game's own maps
-do; rooms are walled at their edges, so that's their walls carrying on. A room's other
-layers (parallax, backdrops) start where the game would have put them for the clamped camera.
+so the *picture's* edge stops at the room's edge. Away from edges Soma stays centred; at an
+edge he is up to MX px off-centre, and can stand in the margin (where the GBA showed him at
+its screen's edge). The camera gets there by ordinary scrolling in the first frames of a
+room (still dark), never by moving it under the game: the game keeps Soma's place relative
+to the camera, and moving it on room entry once moved him too (and soft-locked a door).
+A room one screen (256 px) wide (307 of the game's 755) keeps the game's camera (x 0): the
+margins show the room's own last 16 px on the right (never seen on the GBA) and, past
+that and on the left, the room repeating, as the game's own maps do; rooms are walled at
+their edges, so that's their walls carrying on.
 States: `05-entrance`, `06-corridor-left-edge`, `09-corridor-right-edge`, `10-stair-room`,
-`15-save-room`, `16-study`, `17-top-floor`, `18-tall-shaft`, `20`-`23` (boss arenas).
+`15-save-room`, `16-study`, `17-top-floor`, `18-tall-shaft`, `29-one-screen-door`, `20`-`23`.
 
 **W-2. Room backgrounds.** All three room layers use 64x32-tile maps (screenblocks 2-7, free
 during play) and are streamed 8 px beyond the picture's edges, so the margins show the room
@@ -62,11 +65,21 @@ States: all gameplay states; `04-intro-dialogue`, `19-graham-dialogue`.
 before they reach them.
 States: `07-corridor-enemies`, `20`-`23`.
 
-**W-5. Boot screens and menus.** The "Licensed by Nintendo" and Konami screens fill the
-picture (their backdrop colours, green and blue-grey on the GBA where nobody saw them, are
-made black and white). The title and the intro are rotating layers and extend on their
-own. Menus (file select, name entry, pause, map) stay 240 wide as the game draws them:
-see Known issues. States: `01-konami`, `02-title`, `03-select-data`, `13-pause-menu`.
+**W-5. Boot screens, menus, the opening.** The "Licensed by Nintendo" and Konami screens,
+the file select and the name entry fill the picture: their 240-px pictures sit on the
+backdrop colour, which is made to match them (black, white, the menus' blue). The title and
+the eclipse are rotating layers and extend on their own (the room code leaves them alone:
+it works only in play, game mode 4). The opening's stairs and shrine (game mode 7) wrap
+round: their maps' unused columns 30-31 get a copy of columns 0-1 each frame, so the
+forest and ground continue instead of a purple backing layer; the GBA's own picture is
+unchanged (checked frame by frame). The pause menu and the map stay as the game draws them:
+see Known issues.
+States: `01-konami`, `02-title`, `03-select-data`, `24-name-entry`, `25-intro-stairs`,
+`26-intro-shrine`, `27-eclipse`, `13-pause-menu`.
+
+**W-6. The opening cut-scene.** A flying skeleton that waits just past the GBA's right edge
+during the first dialogue (in sight in the margin) waits MX+2 px further right; it flies in
+from there. State: `28-intro-flyer`.
 
 ## How it's done
 
@@ -77,18 +90,22 @@ see Known issues. States: `01-konami`, `02-title`, `03-select-data`, `13-pause-m
   `ws_scroll0`: for wide layers, the clamps (W-1) and the streaming (W-2); other layers go
   to the game's own streamers unchanged.
 - `sub_0803F710` (draw a whole layer on room entry) with `ws_draw`: decides whether the layer
-  is wide (its BGxCNT is the room setup: charbase 2, screenblock 28+n, 32x32, text mode),
-  clamps BG1's start, moves BG2/3's start the way `sub_0800ED5C`/`sub_0800EE54` would for
-  the clamped camera, draws 64x32 tiles, and clears screenblock 29 (BG0's new right half).
+  is wide (in play, its BGxCNT the room setup: charbase 2, screenblock 28+n, 32x32, text
+  mode), draws 64x32 tiles where the game put the camera, and clears screenblock 29 (BG0's
+  new right half).
 - The main loop's DMA of the shadow display registers (0x080002EE) with a long call to
   `ws_vblank`: the same DMA, then BG1-3CNT of wide layers point at their 64x32 maps
   (screenblocks 2, 4, 6, size 1), and BG0 is 64x32 while BG1 is wide and BG0 has the
   HUD's setup (charbase 0; not dialogue's, which changes BG0 line by line), its columns
   30-31 blanked while it's unscrolled. A wide layer coming back to its room setup (after
   a menu) is redrawn here; drawing BG1 (after the map) marks BG2/3 for that too.
-- Boot screens: colour 0 of two palettes (0x080E683C, 0x080E6C44), W-5.
+- Boot screens and menus: colour 0 of the palettes at 0x080E683C, 0x080E6C44 and the five
+  menu copies at 0x080E5E28.., W-5. The opening scenes' columns: `intro_edges` in wide.c.
+- The flyer: the immediate of 'adds r4, #0x56' at 0x0805D270 (its x: 0x119 + 0x56), W-6.
+- Wide maps only in game mode 4 (0x02000010): the title's eclipse sets BG1 up like a room
+  layer and keeps its rotating layer's tiles where the wide maps go.
 
-Per-layer state (which room maps are wide, which were shown last frame) and BG1's entry clamp live at 0x0203FE04-0x0203FE1F (EWRAM past
+Per-layer state (which room maps are wide, which were shown last frame) lives at 0x0203FE0C-0x0203FE1F (EWRAM past
 the game's data, zero in every state looked at). The game's map writes all go through
 these functions (checked with wwatch: the column/row queue at 0x08001580, the full draw,
 and a clear of screenblocks 29-31 on room changes).
@@ -124,15 +141,23 @@ for that run (a `poke` into the ROM image in memory; the state itself is ordinar
 | `21-boss-death` | 16:9 | boss arena | W-1, W-4 |
 | `22-boss-big-golem` | 16:9 | boss arena with water effect | W-1, W-4 |
 | `23-boss-balore` | 16:9 | boss arena (Balore's hands) | W-1, W-4 |
+| `24-name-entry` | 16:9 | name entry | W-5 |
+| `25-intro-stairs` | 16:9 | the opening, on the stairs | W-5 |
+| `26-intro-shrine` | 16:9 | the opening, the shrine gate | W-5 |
+| `27-eclipse` | 16:9 | the title's eclipse | W-5 |
+| `28-intro-flyer` | 16:9 | first dialogue (the flyer out of sight) | W-6 |
+| `29-one-screen-door` | 16:9 | through a one-screen room's door and back | W-1 |
 
 ## Known issues
 
-- **Menus are 240 wide.** File select, name entry, the pause menu and its pages, and the map
-  show slivers of their own frames in the margins (the left margin repeats the GBA's last
+- **The pause menu and the map are 240 wide**: they show slivers of their own frames in the
+  margins (the left margin repeats the GBA's last
   6 px; past that, the menu's unused columns). A clean backdrop there would mean moving
   every menu layer's map or covering the GBA area with a sprite window; not done.
 - **The HUD isn't at the picture's corner**: it stays 22 px in (W-3). Moving it means
   scrolling BG0, which also carries centred text (area names, dialogue).
+- The file select shows a sliver of its top-left torch at the right margin's last 6 px
+  (its map wrapping).
 - The debug menus (still in the game) aren't touched.
 
 ## Log
@@ -143,3 +168,9 @@ for that run (a `poke` into the ROM image in memory; the state itself is ordinar
   one-screen rooms first showed backdrop colours past their edges (now repeat); BG0
   widened during dialogue (strips at the picture's edges). Streaming checked against full
   redraws in 100+ states (incl. 8 px/frame chases): no differences. 16:9 sent.
+- 2026-11-28: owner's device test. Fixed: soft-lock walking left from the stair room into a
+  one-screen room (the entry clamp/centring moved Soma past that room's exit check, an
+  exit loop with the screen off): the camera is no longer moved on entry, one-screen rooms
+  keep x 0. Junk on the eclipse (wide maps over the rotating layer's tiles): play mode only.
+  File select's black bars: backdrop blue. Purple bars in the opening: columns wrapped.
+  The flyer in the first dialogue: waits further out. States re-made, 29 now.

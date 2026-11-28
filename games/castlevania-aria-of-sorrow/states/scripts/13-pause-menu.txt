@@ -541,37 +541,8 @@ hold RIGHT+B 10
 hold RIGHT 20
 hold RIGHT+B 10
 hold RIGHT+A 20
-hold RIGHT+B 10
-hold RIGHT 20
-hold RIGHT+B 10
-hold RIGHT+A 20
-hold RIGHT+B 10
-hold RIGHT 20
-hold RIGHT+B 10
-hold RIGHT+A 20
-hold RIGHT+B 10
-hold RIGHT 20
-hold RIGHT+B 10
-hold RIGHT+A 20
-hold RIGHT+B 10
-hold RIGHT 20
-hold RIGHT+B 10
-hold RIGHT+A 20
-hold RIGHT+B 10
-hold RIGHT 20
-hold RIGHT+B 10
-hold RIGHT+A 20
-hold RIGHT+B 10
-hold RIGHT 20
-hold RIGHT+B 10
-hold RIGHT+A 20
-hold RIGHT+B 10
-hold RIGHT 20
-hold RIGHT+B 10
-hold RIGHT+A 20
-hold RIGHT+B 10
-hold RIGHT 20
-hold RIGHT+B 10
-hold RIGHT+A 20
+# right, out of the corridor into the stair room
+hold RIGHT 200
+wait 30
 hold START 2
 wait 60

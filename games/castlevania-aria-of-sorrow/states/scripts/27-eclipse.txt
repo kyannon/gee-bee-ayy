@@ -1,0 +1,2 @@
+# the title's eclipse animation
+wait 510
