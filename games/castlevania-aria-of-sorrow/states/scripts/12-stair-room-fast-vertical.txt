@@ -1,0 +1,589 @@
+# from power-on: Konami, title, START, file 1 (new game), name 'A'
+wait 300
+hold START 2
+wait 120
+hold START 2
+wait 120
+hold A 2
+wait 60
+hold A 2
+wait 120
+# the opening cut-scene, skipped with START / A
+hold START 2
+wait 60
+hold A 2
+wait 60
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+# rest of the opening dialogue: play starts at the castle entrance
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+wait 30
+hold RIGHT 120
+hold RIGHT 200
+hold RIGHT 120
+hold RIGHT 200
+hold LEFT 60
+# along Castle Corridor, attacking
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT+A 20
+hold RIGHT 30
+hold RIGHT+B 10
+hold RIGHT 20
+# Soma moved 150 px down: the camera follows at its top speed
+poke 0x0200052A 2 300
+wait 7

@@ -29,6 +29,9 @@ ADDR = {
         # the main loop's DMA of the shadow display registers to BG0CNT.. (vblank)
         "regcopy": 0x080002EE,
         "regcopy_lit": 0x08000374,             # its source literal (0x03002C60), used only there
+        # boot screens' palettes: colour 0 is the backdrop, never seen on the GBA (W-5)
+        "pal_license": 0x080E683C,             # "Licensed by Nintendo": black picture, backdrop 0x3524
+        "pal_konami": 0x080E6C44,              # Konami logo: white picture, backdrop green 0x03E0
     },
 }
 
@@ -84,6 +87,10 @@ def build(p):
     p.write(a["regcopy"], bytes.fromhex("21 48 fe 46 00 47 1e 4a c0 46 c0 46 c0 46 c0 46"),
             expect="20 4a 20 48 10 60 20 48 50 60 20 48 90 60 90 68", note="W-2 BGxCNT: wide maps (hook)")
     p.u32(a["regcopy_lit"], ws_vblank, expect=0x03002C60, note="W-2 hook target")
+
+    # W-5: the boot logos' margins continue their pictures (black, white)
+    p.u16(a["pal_license"], 0x0000, expect=0x3524, note="W-5 license screen backdrop black")
+    p.u16(a["pal_konami"], 0x7FFF, expect=0x03E0, note="W-5 Konami logo backdrop white")
 
     p.note(f"{p.ratio}: BG1-3 64x32 maps in rooms, streamed {p.MX}+8 px / {p.MY}+8 rows out; "
            f"camera kept {p.MX} px inside the room's edges ({p.MY} vertically); rooms one screen wide centred")

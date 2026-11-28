@@ -1,0 +1,6 @@
+# the file select menu
+wait 700
+hold START 2
+wait 120
+hold START 2
+wait 120

@@ -1,0 +1,2 @@
+# the Konami logo
+wait 300

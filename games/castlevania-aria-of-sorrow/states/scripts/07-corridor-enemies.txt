@@ -1,0 +1,327 @@
+# from power-on: Konami, title, START, file 1 (new game), name 'A'
+wait 300
+hold START 2
+wait 120
+hold START 2
+wait 120
+hold A 2
+wait 60
+hold A 2
+wait 120
+# the opening cut-scene, skipped with START / A
+hold START 2
+wait 60
+hold A 2
+wait 60
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+hold START 2
+wait 30
+hold A 2
+wait 30
+# rest of the opening dialogue: play starts at the castle entrance
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+hold A 2
+wait 28
+wait 30
+hold RIGHT 120
+hold RIGHT 200
+hold RIGHT 120
+hold RIGHT 200
+hold LEFT 60
+# along Castle Corridor, attacking
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20
+hold RIGHT+B 10
+hold RIGHT 20

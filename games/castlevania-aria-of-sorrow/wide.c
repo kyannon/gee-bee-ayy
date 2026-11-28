@@ -42,8 +42,9 @@ struct BgInfo {          /* EwramData_unkA078, gEwramData->bgInfo[4] */
 #define SHADOW_BGOFS ((volatile u16*) 0x03002C68)  /* gDisplayRegisters.bgOfs[4] (h, v) */
 #define SHADOW_DISPCNT (*(volatile u16*) 0x03002CB0)
 #define HW_BGCNT ((volatile u16*) 0x04000008)
-#define FLAGS ((volatile u8*) 0x0203FE00)       /* [bg]: this layer's map is the wide one */
+#define ROOMMETA ((struct BgMeta* volatile*) 0x0203FE10) /* [bg]: the room map drawn wide on room entry */
 #define DELTA ((volatile s32*) 0x0203FE04)      /* [0], [1]: how far the entry clamp moved BG1 (px) */
+#define SHOWN ((volatile u8*) 0x0203FE0C)       /* [bg]: the wide map was shown last frame */
 
 /* the BIOS's divide (swi 6): no divide instruction on the GBA */
 static s32 div(s32 n, s32 d) {
@@ -110,8 +111,10 @@ static int room_layer(int bg) {
 	return (c & 0xDF0C) == (((28 + bg) << 8) | 0x08);   /* size 0, sb 28+bg, charbase 2 */
 }
 
+/* a room layer showing the map that was set up wide (menus draw their own maps through the
+ * same layers, then restore the room's) */
 static int wide(int bg) {
-	return room_layer(bg) && FLAGS[bg];
+	return room_layer(bg) && BGINFO(bg)->meta == ROOMMETA[bg] && ROOMMETA[bg];
 }
 
 static u32 wide_addr(int bg, s32 col, s32 row) {
@@ -119,19 +122,16 @@ static u32 wide_addr(int bg, s32 col, s32 row) {
 		+ ((u32) col & 31) * 2 + ((u32) row & 31) * 64;
 }
 
-/* a tile of the layer, or 0 (transparent) outside it; BG2/3 (backdrops) repeat instead */
+/* a tile of the layer; past its edges the layer repeats, as the game's own 32x32 maps do
+ * (rooms are walled at their edges, so a one-screen room's margins show its walls) */
 static u16 tile(int bg, struct BgMeta* m, s32 col, s32 row) {
 	s32 w = m->w * 32, h = m->h * 32;
 	if (w <= 0 || h <= 0) return 0;
-	if (bg >= 2) {
-		/* (loops, not %: no divide on the GBA; the asm keeps clang from making one) */
-		while (col < 0) { col += w; __asm__("" : "+r"(col)); }
-		while (col >= w) { col -= w; __asm__("" : "+r"(col)); }
-		while (row < 0) { row += h; __asm__("" : "+r"(row)); }
-		while (row >= h) { row -= h; __asm__("" : "+r"(row)); }
-	} else if (col < 0 || col >= w || row < 0 || row >= h) {
-		return 0;
-	}
+	/* (loops, not %: no divide on the GBA; the asm keeps clang from making one) */
+	while (col < 0) { col += w; __asm__("" : "+r"(col)); }
+	while (col >= w) { col -= w; __asm__("" : "+r"(col)); }
+	while (row < 0) { row += h; __asm__("" : "+r"(row)); }
+	while (row >= h) { row -= h; __asm__("" : "+r"(row)); }
 	return (u16) TileAt(m, (u16) col, (u16) row);
 }
 
@@ -259,15 +259,33 @@ static void scroll(s32 bg, s32 dx, s32 dy, int v0) {
 void ws_scroll(s32 bg, s32 dx, s32 dy) { scroll(bg, dx, dy, 0); }
 void ws_scroll0(s32 bg, s32 dx, s32 dy) { scroll(bg, dx, dy, 1); }
 
+/* a wide layer's whole 64x32 map at its position */
+static void draw_wide(int bg) {
+	struct BgInfo* b = BGINFO(bg);
+	struct BgMeta* m = b->meta;
+	s32 xi = (u16) (b->x >> 16), yi = (u16) (b->y >> 16);
+	if (bg == 1) {   /* BG0 (the HUD) shows screenblock 29 as its right half: keep it blank */
+		volatile u32* z = (volatile u32*) 0x0600E800;
+		for (int i = 0; i < 0x800 / 4; ++i) z[i] = 0;
+	}
+	s32 c0 = (xi >> 3) - 16, r0 = (yi >> 3) - 4;
+	for (s32 r = r0; r < r0 + 32; ++r)
+		for (s32 c = c0; c < c0 + 64; ++c) *(volatile u16*) wide_addr(bg, c, r) = tile(bg, m, c, r);
+}
+
 /* sub_0803F710: draw the whole layer at its position (room entry). */
 void ws_draw(s32 bg) {
 	struct BgInfo* b = BGINFO(bg);
 	struct BgMeta* m = b->meta;
 	s32 xi = (u16) (b->x >> 16), yi = (u16) (b->y >> 16);
 	int w = room_layer(bg);
-	if (w) FLAGS[bg] = 1;
-	else if (bg >= 1 && bg <= 3) FLAGS[bg] = 0;
-	if (bg == 1) DELTA[0] = DELTA[1] = 0;
+	if (w) ROOMMETA[bg] = m;
+	if (bg == 1) {
+		DELTA[0] = DELTA[1] = 0;
+		/* BG1 alone is redrawn after the map screen, which used the other wide maps' VRAM
+		 * too: draw them again at the next frame (on room entry they're drawn next anyway) */
+		SHOWN[2] = SHOWN[3] = 0;
+	}
 	if (w) {
 		/* the camera: the main layer keeps MX inside the room (or is centred) */
 		if (bg == 1) {
@@ -310,24 +328,24 @@ void ws_draw(s32 bg) {
 		}
 		return;
 	}
-	if (bg == 1) {   /* BG0 (the HUD) shows screenblock 29 as its right half: keep it blank */
-		volatile u32* z = (volatile u32*) 0x0600E800;
-		for (int i = 0; i < 0x800 / 4; ++i) z[i] = 0;
-	}
-	s32 c0 = (xi >> 3) - 16, r0 = (yi >> 3) - 4;
-	for (s32 r = r0; r < r0 + 32; ++r)
-		for (s32 c = c0; c < c0 + 64; ++c) *(volatile u16*) wide_addr(bg, c, r) = tile(bg, m, c, r);
+	draw_wide(bg);
+	SHOWN[bg] = 1;
 }
 
 /* after the shadow registers are copied to the hardware (vblank): the room layers whose
  * maps are wide get their 64x32 map */
 void ws_bgcnt(void) {
 	for (int bg = 1; bg <= 3; ++bg) {
-		if (wide(bg)) HW_BGCNT[bg] = (u16) ((SHADOW_BGCNT[bg] & 0x20FF) | ((2 * bg) << 8) | 0x4000);
+		int w = wide(bg);
+		/* back from a menu or the map (which used this VRAM): the game redraws its own maps
+		 * (or keeps them); the wide one is drawn again here */
+		if (w && !SHOWN[bg]) draw_wide(bg);
+		SHOWN[bg] = (u8) w;
+		if (w) HW_BGCNT[bg] = (u16) ((SHADOW_BGCNT[bg] & 0x20FF) | ((2 * bg) << 8) | 0x4000);
 	}
 	/* BG0 (HUD, text) 64 wide while BG1 is: its right half (screenblock 29, BG1's old map) is
 	 * blank, so the HUD's own columns don't wrap into the right margin (W-3) */
-	if (wide(1) && (SHADOW_BGCNT[0] & 0xDF00) == (28 << 8)) {
+	if (wide(1) && (SHADOW_BGCNT[0] & 0xDF0C) == (28 << 8)) {   /* the HUD's setup (charbase 0), not dialogue's */
 		HW_BGCNT[0] = (u16) (SHADOW_BGCNT[0] | 0x4000);
 		/* its columns 30-31 (never on the GBA's screen unscrolled) hold leftovers: blank */
 		if ((SHADOW_BGOFS[0] & 0x1FF) == 0) {
