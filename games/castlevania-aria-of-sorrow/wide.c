@@ -88,7 +88,11 @@ static u16 tile(int bg, struct BgMeta* m, s32 col, s32 row) {
 	while (col >= w) { col -= w; __asm__("" : "+r"(col)); }
 	while (row < 0) { row += h; __asm__("" : "+r"(row)); }
 	while (row >= h) { row -= h; __asm__("" : "+r"(row)); }
-	return (u16) TileAt(m, (u16) col, (u16) row);
+	u16 t = (u16) TileAt(m, (u16) col, (u16) row);
+	/* one-screen rooms leave their columns 30-31 (never on the GBA's screen) empty: there the
+	 * room's last two columns carry on (W-1) */
+	if (m->w == 1 && col >= 30 && (t & 0x3FF) == 0) t = (u16) TileAt(m, (u16) (col - 2), (u16) row);
+	return t;
 }
 
 static void put_col(int bg, struct BgInfo* b, s32 col) {
@@ -299,4 +303,41 @@ void ws_bgcnt(void) {
 			for (int r = 0; r < 32; ++r) m[r * 32 + 30] = m[r * 32 + 31] = 0;
 		}
 	}
+}
+
+/* Menus (file select, name entry; in play, the pause menu): 240-px screens on 32-column maps,
+ * whose edges wrap into the margins. Window 0 covers the GBA's x 1-238 (GBA DS keeps a window
+ * edge on the picture's edge only at x 0 / 240, so the margins fall outside it) and outside
+ * it only the backdrop shows, which these screens' palettes set to their background colour
+ * (W-5). Not when the game uses its windows itself. */
+#define SHADOW_WIN ((volatile u16*) 0x03002C98)   /* gDisplayRegisters.win0H .. */
+#define HW_WIN ((volatile u16*) 0x04000040)
+static int menu_clip(u16 d) {
+	if (d & 7) return 0;                              /* text mode only */
+	if (!(d & 0x0F00)) return 0;                      /* no layer shown (a fade, a transition) */
+	int gm = *(volatile u8*) 0x02000010;
+	if (gm == 2) {
+	} else if (gm == 4) {
+		for (int bg = 1; bg <= 3; ++bg)               /* a room shown (the pause menu hides */
+			if ((d & (0x100 << bg)) && wide(bg)) return 0;   /* the room's layers, keeps their setup) */
+	} else {
+		return 0;
+	}
+	if ((d & 0x2000) && SHADOW_WIN[0]) return 0;      /* the game's own windows */
+	if ((d & 0x4000) && SHADOW_WIN[1]) return 0;
+	if (d & 0x8000) return 0;
+	return 1;
+}
+
+/* the DISPCNT write in the main loop (vblank): returns the value to write */
+u16 ws_dispcnt(void) {
+	u16 d = SHADOW_DISPCNT;
+	if (menu_clip(d)) {
+		HW_WIN[0] = (1 << 8) | 239;                   /* WIN0H: x 1-238 */
+		HW_WIN[2] = 160;                              /* WIN0V: all lines */
+		HW_WIN[4] = (u16) ((SHADOW_WIN[4] & 0xFF00) | 0x3F);   /* WININ: everything in window 0 */
+		HW_WIN[5] = (u16) ((SHADOW_WIN[5] & 0xFF00) | 0x20);   /* WINOUT: the backdrop (and fades) */
+		d |= 0x2000;
+	}
+	return d;
 }

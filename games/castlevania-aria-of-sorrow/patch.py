@@ -29,6 +29,12 @@ ADDR = {
         # the main loop's DMA of the shadow display registers to BG0CNT.. (vblank)
         "regcopy": 0x080002EE,
         "regcopy_lit": 0x08000374,             # its source literal (0x03002C60), used only there
+        # the main loop's DISPCNT write: 'movs r0,#0x80; lsls r0,#19; ldr r1,=0x03002CB0; ldrh r1,[r1];
+        # strh r1,[r0]'; the hook above freed the literal at 0x08000378
+        "dispcnt": 0x0800033A,
+        "dispcnt_lit": 0x08000378,
+        # pause menu palette: colour 0 (backdrop, seen only past the menu) navy 0x1001
+        "pal_pause": 0x080E5C24,
         # boot screens' palettes: colour 0 is the backdrop, never seen on the GBA (W-5)
         "pal_license": 0x080E683C,             # "Licensed by Nintendo": black picture, backdrop 0x3524
         "pal_konami": 0x080E6C44,              # Konami logo: white picture, backdrop green 0x03E0
@@ -53,6 +59,16 @@ def build(p):
         .word ws_scroll0
         .word ws_draw
         .word ws_vblank
+        .word ws_dispcnt_hook
+        .thumb_func
+    ws_dispcnt_hook:               @ DISPCNT = ws_dispcnt(); r0 = 0x04000000, r1 = the value, as the game
+        push {r2, r3, r4, lr}
+        bl ws_dispcnt
+        movs r1, r0
+        movs r0, #0x80
+        lsls r0, r0, #19
+        strh r1, [r0]
+        pop {r2, r3, r4, pc}       @ called with mov lr, pc: pc from the stack keeps Thumb state
         .thumb_func
     ws_vblank:                     @ the game's DMA, then the wide layers' BGxCNT
         push {r4, lr}
@@ -75,10 +91,10 @@ def build(p):
     syms.update(WS_MX=p.MX, WS_MY=p.MY)
     base = p.thumb(table + "\n" + src, syms=syms, note="W-1/W-2 wide maps, streaming, camera (wide.c)")
     blob = dict((o, d) for o, d, _ in p.writes)[p.off(base & ~1)]
-    ent = struct.unpack_from("<4I", blob)
+    ent = struct.unpack_from("<5I", blob)
     for e in ent:
         assert e & 1, "entries must be Thumb"
-    ws_scroll, ws_scroll0, ws_draw, ws_vblank = ent
+    ws_scroll, ws_scroll0, ws_draw, ws_vblank, ws_dispcnt_hook = ent
 
     def jump(at, target, expect, note):
         assert at % 4 == 0
@@ -92,6 +108,11 @@ def build(p):
     p.write(a["regcopy"], bytes.fromhex("21 48 fe 46 00 47 1e 4a c0 46 c0 46 c0 46 c0 46"),
             expect="20 4a 20 48 10 60 20 48 50 60 20 48 90 60 90 68", note="W-2 BGxCNT: wide maps (hook)")
     p.u32(a["regcopy_lit"], ws_vblank, expect=0x03002C60, note="W-2 hook target")
+    # dispcnt: ldr r0,=ws_dispcnt_hook; mov lr,pc; bx r0; nop; nop  (the hook stores DISPCNT itself)
+    p.write(a["dispcnt"], bytes.fromhex("0f 48 fe 46 00 47 c0 46 c0 46"),
+            expect="80 20 c0 04 10 49 09 88 01 80", note="W-5 DISPCNT: menus' window (hook)")
+    p.u32(a["dispcnt_lit"], ws_dispcnt_hook, expect=0x04000008, note="W-5 hook target")
+    p.u16(a["pal_pause"], 0x0003, expect=0x1001, note="W-5 pause menu backdrop dark red")
 
     # W-5: the boot logos' margins continue their pictures (black, white)
     p.u16(a["pal_license"], 0x0000, expect=0x3524, note="W-5 license screen backdrop black")

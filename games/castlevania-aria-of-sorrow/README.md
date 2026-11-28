@@ -43,7 +43,9 @@ to the camera, and moving it on room entry once moved him too (and soft-locked a
 A room one screen (256 px) wide (307 of the game's 755) keeps the game's camera (x 0): the
 margins show the room's own last 16 px on the right (never seen on the GBA) and, past
 that and on the left, the room repeating, as the game's own maps do; rooms are walled at
-their edges, so that's their walls carrying on.
+their edges, so that's their walls carrying on. Where those last 16 px (columns 30-31) are
+empty, as in most one-screen rooms, the room's last two columns carry on instead (in
+symmetric rooms that reads as the wall mirrored), so there are no blank strips.
 States: `05-entrance`, `06-corridor-left-edge`, `09-corridor-right-edge`, `10-stair-room`,
 `15-save-room`, `16-study`, `17-top-floor`, `18-tall-shaft`, `29-one-screen-door`, `20`-`23`.
 
@@ -66,14 +68,16 @@ before they reach them.
 States: `07-corridor-enemies`, `20`-`23`.
 
 **W-5. Boot screens, menus, the opening.** The "Licensed by Nintendo" and Konami screens,
-the file select and the name entry fill the picture: their 240-px pictures sit on the
-backdrop colour, which is made to match them (black, white, the menus' blue). The title and
+the file select, the name entry and the pause menu fill the picture with their background
+colour: their 240-px pictures sit on the backdrop colour, which is made to match them
+(black, white, the menus' blue, the pause menu's dark red), and on the menus window 0
+covers the GBA's x 1-238 with only the backdrop outside it, so nothing of the menus' maps
+wraps into the margins (the GBA's own outermost columns show that background colour too). The title and
 the eclipse are rotating layers and extend on their own (the room code leaves them alone:
 it works only in play, game mode 4). The opening's stairs and shrine (game mode 7) wrap
 round: their maps' unused columns 30-31 get a copy of columns 0-1 each frame, so the
 forest and ground continue instead of a purple backing layer; the GBA's own picture is
-unchanged (checked frame by frame). The pause menu and the map stay as the game draws them:
-see Known issues.
+unchanged (checked frame by frame). The map screen stays as the game draws it: see Known issues.
 States: `01-konami`, `02-title`, `03-select-data`, `24-name-entry`, `25-intro-stairs`,
 `26-intro-shrine`, `27-eclipse`, `13-pause-menu`.
 
@@ -99,8 +103,11 @@ from there. State: `28-intro-flyer`.
   HUD's setup (charbase 0; not dialogue's, which changes BG0 line by line), its columns
   30-31 blanked while it's unscrolled. A wide layer coming back to its room setup (after
   a menu) is redrawn here; drawing BG1 (after the map) marks BG2/3 for that too.
-- Boot screens and menus: colour 0 of the palettes at 0x080E683C, 0x080E6C44 and the five
-  menu copies at 0x080E5E28.., W-5. The opening scenes' columns: `intro_edges` in wide.c.
+- Boot screens and menus: colour 0 of the palettes at 0x080E683C, 0x080E6C44, the five
+  menu copies at 0x080E5E28.. and the pause menu's at 0x080E5C24, W-5. The menus' window:
+  `ws_dispcnt`, called from a hook on the main loop's DISPCNT write (0x0800033A), in the
+  main menu mode (2) and in play when no room layer is shown, unless the game's windows
+  are in use. The opening scenes' columns: `intro_edges` in wide.c.
 - The flyer: the immediate of 'adds r4, #0x56' at 0x0805D270 (its x: 0x119 + 0x56), W-6.
 - Wide maps only in game mode 4 (0x02000010): the title's eclipse sets BG1 up like a room
   layer and keeps its rotating layer's tiles where the wide maps go.
@@ -150,14 +157,10 @@ for that run (a `poke` into the ROM image in memory; the state itself is ordinar
 
 ## Known issues
 
-- **The pause menu and the map are 240 wide**: they show slivers of their own frames in the
-  margins (the left margin repeats the GBA's last
-  6 px; past that, the menu's unused columns). A clean backdrop there would mean moving
-  every menu layer's map or covering the GBA area with a sprite window; not done.
+- **The map screen** shows a sliver of its percentage text at the left margin's edge (it
+  uses window 1 and a rotating layer, so the menus' window isn't applied there).
 - **The HUD isn't at the picture's corner**: it stays 22 px in (W-3). Moving it means
   scrolling BG0, which also carries centred text (area names, dialogue).
-- The file select shows a sliver of its top-left torch at the right margin's last 6 px
-  (its map wrapping).
 - The debug menus (still in the game) aren't touched.
 
 ## Log
@@ -174,3 +177,6 @@ for that run (a `poke` into the ROM image in memory; the state itself is ordinar
   keep x 0. Junk on the eclipse (wide maps over the rotating layer's tiles): play mode only.
   File select's black bars: backdrop blue. Purple bars in the opening: columns wrapped.
   The flyer in the first dialogue: waits further out. States re-made, 29 now.
+- 2026-11-28: owner: menus' wrapped edges (file select's torch, name entry's keyboard
+  border, the pause menu) and blank strips past one-screen rooms. Menus: window 0 + the
+  backdrop colour; rooms: empty columns 30-31 continue the last two columns.
