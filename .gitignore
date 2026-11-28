@@ -1,0 +1,10 @@
+# never committed: ROMs, saves, patched ROMs, build output
+roms/
+build/
+*.gba
+*.agb
+*.zip
+*.sav
+*.srm
+__pycache__/
+*.pyc

@@ -1,0 +1,13 @@
+{
+  "title": "GAME TITLE",
+  "releases": [
+    {
+      "code": "CODE",
+      "name": "No-Intro name of the dump, e.g. Game Title (USA)",
+      "crc32": "",
+      "free_space": []
+    }
+  ],
+  "marker": "auto",
+  "ratios": {}
+}
