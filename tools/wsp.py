@@ -92,7 +92,8 @@ def cmd_new(a):
     open(gj, "a").write("\n")
     for f in ("README.md", "patch.py"):
         fp = os.path.join(d, f)
-        open(fp, "w").write(open(fp).read().replace("GAME TITLE", a.title).replace('"CODE"', f'"{a.code}"')
+        text = open(fp).read()  # read before opening for writing (which truncates)
+        open(fp, "w").write(text.replace("GAME TITLE", a.title).replace('"CODE"', f'"{a.code}"')
                             .replace("CODE", a.code).replace("SLUG", a.slug))
     print(f"games/{a.slug}/ made: fill in game.json (dumps, free space), README.md, patch.py")
 
