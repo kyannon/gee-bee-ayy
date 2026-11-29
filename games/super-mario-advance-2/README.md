@@ -77,10 +77,9 @@ States: `03-intro-message`, `11-pause`.
 
 **W-7. The title's and file select's wooden frame and the map's yellow border reach
 the picture's edges.** Title and file select: the top and bottom planks carry on into
-both margins (the same three plank tiles repeating), and between them the margins are
-open, so the scenery behind the frame (the attract demo's level and mountains) shows.
-The frame's side posts stay where they are. Map: the yellow star border fills both
-margins (its own columns, repeated as the 256-px border repeats).
+both margins (the same three plank tiles repeating), and the side posts' wood repeats
+outward between them, so both margins are wood from top to bottom. Map: the yellow
+star border fills both margins (its plain columns, without the frame's drop shadow).
 States: `01-title`, `02-file-select`, `04-map-yoshis-house`.
 
 ## How it's done
@@ -156,3 +155,6 @@ glides over the enemies and the camera follows as if he ran.
   to carry into the margins: W-7 (a hook on the per-frame shadow-OAM clear at
   0x080014F4 writes BG3's margin columns when the screen's tiles match). States 01–11
   remade.
+- 2026-11-28: owner: the map's left margin showed the frame's drop shadow (copied from
+  column 29), and the title's side posts should repeat outward too. Map margins now
+  come from the plain border columns; title / file select margins are wood throughout.

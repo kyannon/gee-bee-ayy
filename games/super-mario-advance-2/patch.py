@@ -183,16 +183,25 @@ def frames(p, a):
     for c in RIGHT + LEFT:
         writes += [(mo(0, c), 0x057 + top[c]), (mo(1, c), 0x067 + top[c]),
                    (mo(18, c), 0x867 + bottom[c]), (mo(19, c), 0x857 + bottom[c])]
-        for r in range(2, 18):
-            writes.append((mo(r, c), 0x0FC))                # open: the scenery behind shows
+    # The side posts (rows 2-17) are two tiles wide, repeating every four rows:
+    # left 055 056 / 065 066 / 038 039 / 048 049, right the same H-flipped (+0x400,
+    # columns swapped). They repeat outward: left ... 056 | 055 056 | col0 055,
+    # right col29 455 | 456 455 | 456 ...
+    left_post = [(0x055, 0x056), (0x065, 0x066), (0x038, 0x039), (0x048, 0x049)]
+    right_post = [(0x456, 0x455), (0x466, 0x465), (0x439, 0x438), (0x449, 0x448)]
+    for r in range(2, 18):
+        l, rt = left_post[(r - 2) % 4], right_post[(r - 2) % 4]
+        writes += [(mo(r, 61), l[1]), (mo(r, 62), l[0]), (mo(r, 63), l[1]),
+                   (mo(r, 30), rt[0]), (mo(r, 31), rt[1]), (mo(r, 32), rt[0])]
     title = dict(sig=[(mo(0, 0), 0x058), (mo(0, 29), 0x039), (mo(18, 0), 0x867)], writes=writes, copies=[])
     # Map: BG3's yellow border is 32 columns wide (cols 30/31 are border already),
-    # cols 32-63 are transparent. Copy the border's own columns: 32 <- 0, 61..63 <- 29..31.
+    # cols 32-63 are transparent. Copy plain border columns (no frame, no shadow: col 29
+    # holds the frame's drop shadow): 32 <- 0, 61 <- 30, 62 <- 31, 63 <- 30 ten rows on,
+    # so the stars don't line up in pairs.
     copies = []
     for r in range(32):
-        copies.append((mo(r, 32), mo(r, 0)))
-        for c in LEFT:
-            copies.append((mo(r, c), mo(r, c - 32)))
+        copies += [(mo(r, 32), mo(r, 0)), (mo(r, 61), mo(r, 30)), (mo(r, 62), mo(r, 31)),
+                   (mo(r, 63), mo((r + 10) % 32, 30))]
     worldmap = dict(sig=[(mo(3, 1), 0x1092), (mo(18, 1), 0x1892), (mo(4, 1), 0x1494)], writes=[], copies=copies)
 
     recs = []
