@@ -1,0 +1,1031 @@
+# boot: logos, game select (Super Mario World), title
+wait 300
+tap START
+wait 60
+tap START
+wait 60
+tap A
+wait 60
+tap A
+wait 90
+tap A
+wait 120
+# title -> Choose a File (File A, new)
+wait 30
+tap A
+wait 60
+tap A
+wait 60
+tap A
+wait 60
+# intro message, then Yoshi's House on the map
+tap A
+wait 90
+tap A
+wait 120
+tap A
+wait 120
+tap A
+wait 180
+tap A
+wait 180
+wait 60
+# Yoshi's Island 1
+hold LEFT 10
+wait 90
+tap A
+wait 175
+# ghost walk: Mario from X 16 to 1200, 6 px a frame, at height 272
+poke 0x03003fb8 2 16
+poke 0x03003fd0 2 16
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 22
+poke 0x03003fd0 2 22
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 28
+poke 0x03003fd0 2 28
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 34
+poke 0x03003fd0 2 34
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 40
+poke 0x03003fd0 2 40
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 46
+poke 0x03003fd0 2 46
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 52
+poke 0x03003fd0 2 52
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 58
+poke 0x03003fd0 2 58
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 64
+poke 0x03003fd0 2 64
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 70
+poke 0x03003fd0 2 70
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 76
+poke 0x03003fd0 2 76
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 82
+poke 0x03003fd0 2 82
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 88
+poke 0x03003fd0 2 88
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 94
+poke 0x03003fd0 2 94
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 100
+poke 0x03003fd0 2 100
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 106
+poke 0x03003fd0 2 106
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 112
+poke 0x03003fd0 2 112
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 118
+poke 0x03003fd0 2 118
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 124
+poke 0x03003fd0 2 124
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 130
+poke 0x03003fd0 2 130
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 136
+poke 0x03003fd0 2 136
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 142
+poke 0x03003fd0 2 142
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 148
+poke 0x03003fd0 2 148
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 154
+poke 0x03003fd0 2 154
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 160
+poke 0x03003fd0 2 160
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 166
+poke 0x03003fd0 2 166
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 172
+poke 0x03003fd0 2 172
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 178
+poke 0x03003fd0 2 178
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 184
+poke 0x03003fd0 2 184
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 190
+poke 0x03003fd0 2 190
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 196
+poke 0x03003fd0 2 196
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 202
+poke 0x03003fd0 2 202
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 208
+poke 0x03003fd0 2 208
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 214
+poke 0x03003fd0 2 214
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 220
+poke 0x03003fd0 2 220
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 226
+poke 0x03003fd0 2 226
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 232
+poke 0x03003fd0 2 232
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 238
+poke 0x03003fd0 2 238
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 244
+poke 0x03003fd0 2 244
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 250
+poke 0x03003fd0 2 250
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 256
+poke 0x03003fd0 2 256
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 262
+poke 0x03003fd0 2 262
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 268
+poke 0x03003fd0 2 268
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 274
+poke 0x03003fd0 2 274
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 280
+poke 0x03003fd0 2 280
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 286
+poke 0x03003fd0 2 286
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 292
+poke 0x03003fd0 2 292
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 298
+poke 0x03003fd0 2 298
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 304
+poke 0x03003fd0 2 304
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 310
+poke 0x03003fd0 2 310
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 316
+poke 0x03003fd0 2 316
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 322
+poke 0x03003fd0 2 322
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 328
+poke 0x03003fd0 2 328
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 334
+poke 0x03003fd0 2 334
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 340
+poke 0x03003fd0 2 340
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 346
+poke 0x03003fd0 2 346
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 352
+poke 0x03003fd0 2 352
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 358
+poke 0x03003fd0 2 358
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 364
+poke 0x03003fd0 2 364
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 370
+poke 0x03003fd0 2 370
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 376
+poke 0x03003fd0 2 376
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 382
+poke 0x03003fd0 2 382
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 388
+poke 0x03003fd0 2 388
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 394
+poke 0x03003fd0 2 394
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 400
+poke 0x03003fd0 2 400
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 406
+poke 0x03003fd0 2 406
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 412
+poke 0x03003fd0 2 412
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 418
+poke 0x03003fd0 2 418
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 424
+poke 0x03003fd0 2 424
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 430
+poke 0x03003fd0 2 430
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 436
+poke 0x03003fd0 2 436
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 442
+poke 0x03003fd0 2 442
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 448
+poke 0x03003fd0 2 448
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 454
+poke 0x03003fd0 2 454
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 460
+poke 0x03003fd0 2 460
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 466
+poke 0x03003fd0 2 466
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 472
+poke 0x03003fd0 2 472
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 478
+poke 0x03003fd0 2 478
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 484
+poke 0x03003fd0 2 484
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 490
+poke 0x03003fd0 2 490
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 496
+poke 0x03003fd0 2 496
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 502
+poke 0x03003fd0 2 502
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 508
+poke 0x03003fd0 2 508
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 514
+poke 0x03003fd0 2 514
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 520
+poke 0x03003fd0 2 520
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 526
+poke 0x03003fd0 2 526
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 532
+poke 0x03003fd0 2 532
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 538
+poke 0x03003fd0 2 538
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 544
+poke 0x03003fd0 2 544
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 550
+poke 0x03003fd0 2 550
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 556
+poke 0x03003fd0 2 556
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 562
+poke 0x03003fd0 2 562
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 568
+poke 0x03003fd0 2 568
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 574
+poke 0x03003fd0 2 574
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 580
+poke 0x03003fd0 2 580
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 586
+poke 0x03003fd0 2 586
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 592
+poke 0x03003fd0 2 592
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 598
+poke 0x03003fd0 2 598
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 604
+poke 0x03003fd0 2 604
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 610
+poke 0x03003fd0 2 610
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 616
+poke 0x03003fd0 2 616
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 622
+poke 0x03003fd0 2 622
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 628
+poke 0x03003fd0 2 628
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 634
+poke 0x03003fd0 2 634
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 640
+poke 0x03003fd0 2 640
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 646
+poke 0x03003fd0 2 646
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 652
+poke 0x03003fd0 2 652
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 658
+poke 0x03003fd0 2 658
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 664
+poke 0x03003fd0 2 664
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 670
+poke 0x03003fd0 2 670
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 676
+poke 0x03003fd0 2 676
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 682
+poke 0x03003fd0 2 682
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 688
+poke 0x03003fd0 2 688
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 694
+poke 0x03003fd0 2 694
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 700
+poke 0x03003fd0 2 700
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 706
+poke 0x03003fd0 2 706
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 712
+poke 0x03003fd0 2 712
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 718
+poke 0x03003fd0 2 718
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 724
+poke 0x03003fd0 2 724
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 730
+poke 0x03003fd0 2 730
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 736
+poke 0x03003fd0 2 736
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 742
+poke 0x03003fd0 2 742
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 748
+poke 0x03003fd0 2 748
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 754
+poke 0x03003fd0 2 754
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 760
+poke 0x03003fd0 2 760
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 766
+poke 0x03003fd0 2 766
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 772
+poke 0x03003fd0 2 772
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 778
+poke 0x03003fd0 2 778
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 784
+poke 0x03003fd0 2 784
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 790
+poke 0x03003fd0 2 790
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 796
+poke 0x03003fd0 2 796
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 802
+poke 0x03003fd0 2 802
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 808
+poke 0x03003fd0 2 808
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 814
+poke 0x03003fd0 2 814
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 820
+poke 0x03003fd0 2 820
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 826
+poke 0x03003fd0 2 826
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 832
+poke 0x03003fd0 2 832
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 838
+poke 0x03003fd0 2 838
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 844
+poke 0x03003fd0 2 844
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 850
+poke 0x03003fd0 2 850
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 856
+poke 0x03003fd0 2 856
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 862
+poke 0x03003fd0 2 862
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 868
+poke 0x03003fd0 2 868
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 874
+poke 0x03003fd0 2 874
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 880
+poke 0x03003fd0 2 880
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 886
+poke 0x03003fd0 2 886
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 892
+poke 0x03003fd0 2 892
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 898
+poke 0x03003fd0 2 898
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 904
+poke 0x03003fd0 2 904
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 910
+poke 0x03003fd0 2 910
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 916
+poke 0x03003fd0 2 916
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 922
+poke 0x03003fd0 2 922
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 928
+poke 0x03003fd0 2 928
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 934
+poke 0x03003fd0 2 934
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 940
+poke 0x03003fd0 2 940
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 946
+poke 0x03003fd0 2 946
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 952
+poke 0x03003fd0 2 952
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 958
+poke 0x03003fd0 2 958
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 964
+poke 0x03003fd0 2 964
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 970
+poke 0x03003fd0 2 970
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 976
+poke 0x03003fd0 2 976
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 982
+poke 0x03003fd0 2 982
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 988
+poke 0x03003fd0 2 988
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 994
+poke 0x03003fd0 2 994
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1000
+poke 0x03003fd0 2 1000
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1006
+poke 0x03003fd0 2 1006
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1012
+poke 0x03003fd0 2 1012
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1018
+poke 0x03003fd0 2 1018
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1024
+poke 0x03003fd0 2 1024
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1030
+poke 0x03003fd0 2 1030
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1036
+poke 0x03003fd0 2 1036
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1042
+poke 0x03003fd0 2 1042
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1048
+poke 0x03003fd0 2 1048
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1054
+poke 0x03003fd0 2 1054
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1060
+poke 0x03003fd0 2 1060
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1066
+poke 0x03003fd0 2 1066
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1072
+poke 0x03003fd0 2 1072
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1078
+poke 0x03003fd0 2 1078
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1084
+poke 0x03003fd0 2 1084
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1090
+poke 0x03003fd0 2 1090
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1096
+poke 0x03003fd0 2 1096
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1102
+poke 0x03003fd0 2 1102
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1108
+poke 0x03003fd0 2 1108
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1114
+poke 0x03003fd0 2 1114
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1120
+poke 0x03003fd0 2 1120
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1126
+poke 0x03003fd0 2 1126
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1132
+poke 0x03003fd0 2 1132
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1138
+poke 0x03003fd0 2 1138
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1144
+poke 0x03003fd0 2 1144
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1150
+poke 0x03003fd0 2 1150
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1156
+poke 0x03003fd0 2 1156
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1162
+poke 0x03003fd0 2 1162
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1168
+poke 0x03003fd0 2 1168
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1174
+poke 0x03003fd0 2 1174
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1180
+poke 0x03003fd0 2 1180
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1186
+poke 0x03003fd0 2 1186
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1192
+poke 0x03003fd0 2 1192
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+poke 0x03003fb8 2 1198
+poke 0x03003fd0 2 1198
+poke 0x03003fbc 2 272
+poke 0x03003fd4 2 272
+wait 1
+wait 30
+tap START
+wait 30

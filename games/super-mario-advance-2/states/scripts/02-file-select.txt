@@ -1,0 +1,16 @@
+# boot: logos, game select (Super Mario World), title
+wait 300
+tap START
+wait 60
+tap START
+wait 60
+tap A
+wait 60
+tap A
+wait 90
+tap A
+wait 120
+# title -> Choose a File (File A, new)
+wait 30
+tap A
+wait 60

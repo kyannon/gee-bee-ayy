@@ -1,3 +1,4 @@
 # Gee Bee Ayy widescreen patches for GBA DS: made by tools/wsp.py index, don't edit.
 # Same format as kyannon/gba-ds widescreen/index.txt (GBADS_WIDE_URL can point here).
 # code<TAB>ratio<TAB>file under patches/<TAB>SHA-256<TAB>the ROM files it fits (CRC32s, or -)
+AA2E	16:9	AA2E/Super Mario Advance 2 - Super Mario World (16-9).ips	14e12c6a986c0c03dc93659d8112a656b8e2de57cf307ed507e353c82f02b73a	5206880a

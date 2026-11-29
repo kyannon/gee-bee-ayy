@@ -1,0 +1,40 @@
+# boot: logos, game select (Super Mario World), title
+wait 300
+tap START
+wait 60
+tap START
+wait 60
+tap A
+wait 60
+tap A
+wait 90
+tap A
+wait 120
+# title -> Choose a File (File A, new)
+wait 30
+tap A
+wait 60
+tap A
+wait 60
+tap A
+wait 60
+# intro message, then Yoshi's House on the map
+tap A
+wait 90
+tap A
+wait 120
+tap A
+wait 120
+tap A
+wait 180
+tap A
+wait 180
+wait 60
+# Yoshi's Island 1
+hold LEFT 10
+wait 90
+tap A
+wait 175
+# walk back to the level's left edge
+hold LEFT 40
+wait 20

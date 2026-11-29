@@ -3,11 +3,18 @@
   "releases": [
     {
       "code": "AA2E",
-      "name": "No-Intro name of the dump, e.g. Game Title (USA)",
+      "name": "Super Mario Advance 2 - Super Mario World (USA, Australia)",
       "crc32": "5206880a",
-      "free_space": []
+      "free_space": [
+        [
+          "0x08380000",
+          "0x083F0000"
+        ]
+      ]
     }
   ],
   "marker": "auto",
-  "ratios": {}
+  "ratios": {
+    "16:9": "in progress"
+  }
 }
