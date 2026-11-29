@@ -30,6 +30,9 @@ ADDR = {
         # Sprites' despawn ranges (SNES SubOffscreen), (right, left) pairs relative to the camera,
         # read by the routines at 0x0802EE08, 0x0802EED8 and 0x0802EFA8.
         "offscreen": [(0x080FF7D8, 5), (0x080FF7EC, 5), (0x080FF800, 4)],
+        # Clears the shadow OAM; runs once a frame on every screen. Its epilogue
+        # (pop {r4} / pop {r0} / bx r0) is where W-7's margin fill hooks in.
+        "frame_epilogue": 0x0800151C,
     },
 }
 
@@ -43,6 +46,7 @@ def build(p):
         camera(p, a, MX)
         edges(p, a, MX)
         despawn(p, a, MX)
+        frames(p, a)
     p.note(f"{p.ratio}: {p.W}x{p.H}, margins {p.MX}x{p.MY}")
 
 
@@ -150,3 +154,99 @@ def despawn(p, a, MX):
             new += [right, left - MX if left < 0 else left]
         p.write(at, struct.pack(f"<{2 * n}h", *new), expect=old,
                 note=f"W-3 despawn ranges, left bounds {MX} px further out")
+
+
+def mo(row, col):
+    """Byte offset of (row, col) in a 64x64 text BG map (four 32x32 screenblocks)."""
+    sb = (col >= 32) + 2 * (row >= 32)
+    return sb * 0x800 + ((row & 31) * 32 + (col & 31)) * 2
+
+
+# The margins' map columns: right 30, 31, 32 (x 240..263), left 61, 62, 63 (x -24..-1).
+RIGHT, LEFT = (30, 31, 32), (61, 62, 63)
+
+
+def frames(p, a):
+    """W-7: title / file select frame and the map's border carried into the margins.
+
+    Every frame, after the shadow OAM is cleared, BG3's map (if 64x64) is checked
+    against each screen's signature (three tiles); on a match its margin tiles are
+    written. The game never writes these columns on these screens, so writing them
+    every frame costs a few dozen VRAM stores and changes nothing else."""
+    import struct
+    # Title and file select: 30x20 frame. Planks: top rows 0/1 tiles 057-059 / 067-069,
+    # bottom rows 18/19 tiles 867-869 / 857-859 (V-flipped), three to a plank.
+    # Reading across the seam: ... 058 059 057 | col0 058 (top), ... 869 | col0 867 (bottom).
+    top = {30: 0, 31: 1, 32: 2, 61: 1, 62: 2, 63: 0}       # 057 + n
+    bottom = {30: 1, 31: 2, 32: 0, 61: 0, 62: 1, 63: 2}    # 867 + n
+    writes = []
+    for c in RIGHT + LEFT:
+        writes += [(mo(0, c), 0x057 + top[c]), (mo(1, c), 0x067 + top[c]),
+                   (mo(18, c), 0x867 + bottom[c]), (mo(19, c), 0x857 + bottom[c])]
+        for r in range(2, 18):
+            writes.append((mo(r, c), 0x0FC))                # open: the scenery behind shows
+    title = dict(sig=[(mo(0, 0), 0x058), (mo(0, 29), 0x039), (mo(18, 0), 0x867)], writes=writes, copies=[])
+    # Map: BG3's yellow border is 32 columns wide (cols 30/31 are border already),
+    # cols 32-63 are transparent. Copy the border's own columns: 32 <- 0, 61..63 <- 29..31.
+    copies = []
+    for r in range(32):
+        copies.append((mo(r, 32), mo(r, 0)))
+        for c in LEFT:
+            copies.append((mo(r, c), mo(r, c - 32)))
+    worldmap = dict(sig=[(mo(3, 1), 0x1092), (mo(18, 1), 0x1892), (mo(4, 1), 0x1494)], writes=[], copies=copies)
+
+    recs = []
+    for scr in (title, worldmap):
+        b = b"".join(struct.pack("<HH", o, v) for o, v in scr["sig"])
+        b += b"".join(struct.pack("<HH", o, v) for o, v in scr["writes"]) + b"\xff\xff\xff\xff"
+        b += b"".join(struct.pack("<HH", d, s_) for d, s_ in scr["copies"]) + b"\xff\xff\xff\xff"
+        recs.append(p.data(b, note="W-7 margin tiles for one screen"))
+    table = p.data(struct.pack(f"<{len(recs) + 1}I", *recs, 0), note="W-7 screens")
+    p.hook(a["frame_epilogue"], f"""
+        push {{r5-r7}}
+        ldr r0, =0x0400000E         @ BG3CNT
+        ldrh r0, [r0]
+        lsrs r1, r0, #14
+        cmp r1, #3                  @ 64x64 tiles only
+        bne 9f
+        lsls r1, r0, #19
+        lsrs r1, r1, #27            @ screenblock
+        lsls r1, r1, #11
+        movs r2, #6
+        lsls r2, r2, #24
+        adds r1, r1, r2             @ r1 = BG3 map in VRAM
+        ldr r4, =0x{table:08X}
+    1:  ldr r2, [r4]                @ next screen's record
+        cmp r2, #0
+        beq 9f
+        adds r4, #4
+        movs r3, #3
+    2:  ldrh r5, [r2]               @ signature: offset, tile
+        ldrh r6, [r2, #2]
+        adds r2, #4
+        ldrh r7, [r1, r5]
+        cmp r7, r6
+        bne 1b
+        subs r3, #1
+        bne 2b
+        ldr r7, =0xFFFF
+    3:  ldrh r5, [r2]               @ writes: offset, tile
+        ldrh r6, [r2, #2]
+        adds r2, #4
+        cmp r5, r7
+        beq 4f
+        strh r6, [r1, r5]
+        b 3b
+    4:  ldrh r5, [r2]               @ copies: to, from
+        ldrh r6, [r2, #2]
+        adds r2, #4
+        cmp r5, r7
+        beq 9f
+        ldrh r6, [r1, r6]
+        strh r6, [r1, r5]
+        b 4b
+    9:  pop {{r5-r7}}
+        pop {{r4}}                  @ the hooked function's own epilogue
+        pop {{r0}}
+        bx r0
+    """, expect="10 bc 01 bc", note="W-7 margin tiles for the title, file select and map")

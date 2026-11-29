@@ -72,9 +72,16 @@ camera keeps it inside the level). State: `07-yi1-fast-scroll`.
 **W-5. The status bar stays where the game draws it**, over the middle 240 px (the
 margins beside it are blank). State: `05-yi1-start`, `11-pause`.
 
-**W-6. Menus, the title, the map and message boxes are left as they are**: centred,
-240 px wide. See Known issues for what their margins show.
-States: `01-title`, `02-file-select`, `03-intro-message`, `04-map-yoshis-house`, `11-pause`.
+**W-6. Menus and message boxes are left as they are**: centred, 240 px wide.
+States: `03-intro-message`, `11-pause`.
+
+**W-7. The title's and file select's wooden frame and the map's yellow border reach
+the picture's edges.** Title and file select: the top and bottom planks carry on into
+both margins (the same three plank tiles repeating), and between them the margins are
+open, so the scenery behind the frame (the attract demo's level and mountains) shows.
+The frame's side posts stay where they are. Map: the yellow star border fills both
+margins (its own columns, repeated as the 256-px border repeats).
+States: `01-title`, `02-file-select`, `04-map-yoshis-house`.
 
 ## How it's done
 
@@ -94,6 +101,12 @@ mode 0x03002BC6 (0x24 = level running); sprite records hold X at +0x10, Y at +0x
   `0x0806B834` `adds r0,#0x10` → `#0x10+MX` (the "off the left edge" range);
   `0x0806B8FC` `subs r1,#2` → `adds r1,#MX-2` (left push); `0x0806B8CA` hook adding MX
   to `camera + 0xE8` (right push).
+- **W-7** the shadow-OAM clear at 0x080014F4 runs once a frame on every screen; its
+  epilogue (`0x0800151C`) becomes a hook that reads BG3CNT, and if BG3 is a 64×64
+  map whose tiles match a screen's signature (title / file select: tiles 058, 039,
+  867 at the frame's corners; map: 1092, 1494, 1892 down the border's left edge),
+  writes that screen's list of margin tiles or copies its border columns. Columns:
+  30–32 right, 61–63 left.
 - **W-3** the SubOffscreen tables at `0x080FF7D8` (5 pairs), `0x080FF7EC` (5),
   `0x080FF800` (4), (right, left) per setting, read by 0x0802EE08 / EED8 / EFA8:
   negative (left) entries minus MX. The vertical table (0x080FF7D0) is unchanged.
@@ -127,10 +140,6 @@ glides over the enemies and the camera follows as if he ran.
 
 ## Known issues
 
-- **Title, file select:** the right margin shows a column of "00" tiles and the left
-  one a strip of the title's background. **Map:** the margins show wrapped strips of
-  the map's frame. These screens are drawn for 240 px. Clearing them is possible but
-  not done yet.
 - **Sprites between 256 and 262 px** (the last 6 px of the 16:9 right margin) can't be
   shown: the GBA's sprite X is 9 bits, so they wrap. A sprite whose left edge is there
   shows only once it moves left of 256. That's a hardware limit, not this patch.
@@ -143,3 +152,7 @@ glides over the enemies and the camera follows as if he ran.
 
 - 2026-11-28: game set up; raw look; W-1 (camera), W-2 (Mario's screen edges), W-3
   (despawn ranges); 16:9 states 01–11; 16:9 sent to the owner for testing.
+- 2026-11-28: owner asked for the title/file select planks and the map's yellow border
+  to carry into the margins: W-7 (a hook on the per-frame shadow-OAM clear at
+  0x080014F4 writes BG3's margin columns when the screen's tiles match). States 01–11
+  remade.
